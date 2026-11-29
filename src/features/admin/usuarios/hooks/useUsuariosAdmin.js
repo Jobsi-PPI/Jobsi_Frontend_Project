@@ -7,6 +7,7 @@ import {
     bloquearUsuario,
     desbloquearUsuario,
     cambiarRolUsuario,
+    eliminarUsuario,
 } from "../../../../services/adminServices/usersService";
 import { listarJobsAdmin } from "../../../../services/adminServices/jobsService";
 import { confirmarAccion, avisarExito, avisarError } from "../../utils/alertasAdmin";
@@ -152,6 +153,34 @@ export const useUsuariosAdmin = () => {
         );
     };
 
+    const eliminar = async () => {
+        if (!usuarioActivo || esPropio || procesando) return;
+
+        const { documento, nombre } = usuarioActivo;
+        const { isConfirmed } = await confirmarAccion({
+            titulo: `¿Eliminar a ${nombre}?`,
+            texto: "Se borrará su cuenta de forma permanente y no se puede deshacer. Solo es posible si no tiene Jobs ni postulaciones; de lo contrario, suspéndela.",
+            confirmar: "Eliminar",
+        });
+        if (!isConfirmed) return;
+
+        setProcesando(true);
+        try {
+            await eliminarUsuario(documento, token);
+            panel.closeModal();
+            avisarExito("Usuario eliminado");
+            // Se espera el cierre del panel para que no quede vacío mientras se anima
+            setTimeout(() => {
+                setUsuarios((previos) => previos.filter((usuario) => usuario.documento !== documento));
+                setTotal((previo) => Math.max(previo - 1, 0));
+            }, 300);
+        } catch (err) {
+            avisarError(err);
+        } finally {
+            setProcesando(false);
+        }
+    };
+
     return {
         loading,
         error,
@@ -173,5 +202,6 @@ export const useUsuariosAdmin = () => {
         cerrarDetalle: panel.closeModal,
         alternarSuspension,
         cambiarRol,
+        eliminar,
     };
 };

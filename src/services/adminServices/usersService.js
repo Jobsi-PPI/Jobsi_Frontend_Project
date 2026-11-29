@@ -21,3 +21,7 @@ export const cambiarRolUsuario = async (documento, rol, token) => {
     const response = await api.patch(`/v1/admin/users/${documento}/role`, { rol }, conToken(token));
     return response.data;
 };
+
+export const eliminarUsuario = async (documento, token) => {
+    await api.delete(`/v1/admin/users/${documento}`, conToken(token));
+};

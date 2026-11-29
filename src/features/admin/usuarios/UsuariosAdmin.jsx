@@ -77,6 +77,7 @@ const UsuariosAdmin = () => {
                 procesando={admin.procesando}
                 onCambiarRol={admin.cambiarRol}
                 onAlternarSuspension={admin.alternarSuspension}
+                onEliminar={admin.eliminar}
             />
         </>
     );

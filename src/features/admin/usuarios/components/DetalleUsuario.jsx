@@ -33,24 +33,46 @@ const OPCIONES_ROL = [
 ];
 
 // Los "!" son necesarios: index.css define estilos globales para <button> fuera de @layer y ganan sobre las utilidades
-const DetalleUsuario = ({ panel, onClose, usuario, esPropio, detalle, procesando, onCambiarRol, onAlternarSuspension }) => {
+const DetalleUsuario = ({
+    panel,
+    onClose,
+    usuario,
+    esPropio,
+    detalle,
+    procesando,
+    onCambiarRol,
+    onAlternarSuspension,
+    onEliminar,
+}) => {
     const suspendido = usuario?.bloqueado;
 
     const pie = usuario && (
         <>
-            <button
-                type="button"
-                onClick={onAlternarSuspension}
-                disabled={esPropio || procesando}
-                className={`!w-full !rounded-xl !border !py-3 !font-bold transition disabled:!cursor-not-allowed disabled:!opacity-50 ${
-                    suspendido
-                        ? "!border-[#1e3a8a] !bg-[#1e3a8a] !text-white hover:!bg-[#1b347c]"
-                        : "!border-red-200 !bg-white !text-red-600 hover:!bg-red-50"
-                }`}
-            >
-                {suspendido ? "Reactivar cuenta" : "Suspender cuenta"}
-            </button>
-            {esPropio && <p className="mt-2 text-center text-sm text-gray-500">No puedes suspender tu propia cuenta.</p>}
+            <div className="flex gap-3">
+                <button
+                    type="button"
+                    onClick={onAlternarSuspension}
+                    disabled={esPropio || procesando}
+                    className={`!flex-1 !rounded-xl !border !py-3 !font-bold transition disabled:!cursor-not-allowed disabled:!opacity-50 ${
+                        suspendido
+                            ? "!border-[#1e3a8a] !bg-[#1e3a8a] !text-white hover:!bg-[#1b347c]"
+                            : "!border-red-200 !bg-white !text-red-600 hover:!bg-red-50"
+                    }`}
+                >
+                    {suspendido ? "Reactivar cuenta" : "Suspender cuenta"}
+                </button>
+                <button
+                    type="button"
+                    onClick={onEliminar}
+                    disabled={esPropio || procesando}
+                    className="!flex-1 !rounded-xl !border-0 !bg-red-600 !py-3 !font-bold !text-white transition hover:!bg-red-700 disabled:!cursor-not-allowed disabled:!opacity-50"
+                >
+                    Eliminar
+                </button>
+            </div>
+            {esPropio && (
+                <p className="mt-2 text-center text-sm text-gray-500">No puedes suspender ni eliminar tu propia cuenta.</p>
+            )}
         </>
     );
 
