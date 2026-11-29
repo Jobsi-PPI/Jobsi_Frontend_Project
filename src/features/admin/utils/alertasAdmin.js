@@ -13,7 +13,7 @@ const TONOS = {
 };
 
 // Los "!" son necesarios: el CSS de SweetAlert2 no está en @layer y gana sobre las utilidades de Tailwind
-export const confirmarAccion = ({ titulo, texto, confirmar, tono = "peligro" }) =>
+export const confirmarAccion = ({ titulo, texto, confirmar, cancelar = "Cancelar", tono = "peligro" }) =>
     Swal.fire({
         title: escaparHtml(titulo),
         text: texto,
@@ -23,7 +23,7 @@ export const confirmarAccion = ({ titulo, texto, confirmar, tono = "peligro" }) 
         reverseButtons: true,
         focusCancel: true,
         confirmButtonText: confirmar,
-        cancelButtonText: "Cancelar",
+        cancelButtonText: cancelar,
         buttonsStyling: false,
         customClass: {
             popup: "!w-[28rem] !max-w-[92vw] !items-start !rounded-3xl !p-8 !text-left",
