@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Home from "../features/home/Home";
@@ -13,6 +14,8 @@ import Seguridad from "../features/configuracion/seguridad/Seguridad";
 import Privacidad from "../features/configuracion/privacidad/Privacidad";
 
 import PrivateRoute from "./PrivateRoute";
+
+const AdminRoutes = lazy(() => import("../features/admin/adminRoutes"));
 
 const AppRoutes = () => {
 return (
@@ -35,6 +38,16 @@ return (
             <Route path="/configuracion/seguridad" element={<Seguridad />} />
             <Route path="/configuracion/privacidad" element={<Privacidad />} />
             </Route>
+
+            {/* Panel admin: se valida con su propio AdminRoute */}
+            <Route
+                path="/admin/*"
+                element={
+                    <Suspense fallback={null}>
+                        <AdminRoutes />
+                    </Suspense>
+                }
+            />
 
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/login" replace />} />
