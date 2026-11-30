@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { FiSearch, FiSliders, FiBell, FiChevronDown, FiPlus } from "react-icons/fi";
+import { FiSearch, FiSliders, FiBell, FiChevronDown, FiPlus, FiX } from "react-icons/fi";
 import { MdSchool, MdBuild, MdSportsBasketball, MdWork, MdCategory } from "react-icons/md";
 import { PiBookOpenTextBold } from "react-icons/pi";
 
@@ -18,11 +18,29 @@ const CATEGORIAS = [
     { label: "Otro",            value: "OTRO",           icon: <MdWork /> },
 ];
 
-const Header = ({ onFilterClick, onCategoriaChange, categoriaSeleccionada, onPublicarJob }) => {
+const Header = ({ onFilterClick, onCategoriaChange, categoriaSeleccionada, onPublicarJob, busqueda, onBusquedaChange }) => {
 
     const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
+
+    // En Explorar Jobs el texto lo controla la vista y filtra en vivo; en el resto de pantallas se guarda aquí y al enviar lleva a Explorar
+    const filtraEnVivo = onBusquedaChange !== undefined;
+    const [textoLocal, setTextoLocal] = useState("");
+    const texto = filtraEnVivo ? busqueda : textoLocal;
+    const cambiarTexto = filtraEnVivo ? onBusquedaChange : setTextoLocal;
+
+    const handleBuscar = (e) => {
+        e.preventDefault();
+
+        if (filtraEnVivo) {
+            document.activeElement?.blur();
+            return;
+        }
+
+        const termino = textoLocal.trim();
+        navigate(termino ? `/explorar-jobs?q=${encodeURIComponent(termino)}` : "/explorar-jobs");
+    };
     const notificacionesCount = useNotificacionesBadge();
     const { user } = useAuth();
 
@@ -113,14 +131,28 @@ return (
             <div className="order-4 w-full lg:order-2 lg:max-w-[620px] lg:flex-1">
                 <form
                     className="flex w-full items-center gap-1 rounded-full bg-white p-1.5 pl-4"
-                    onSubmit={(e) => e.preventDefault()}
+                    onSubmit={handleBuscar}
+                    role="search"
                 >
                     <FiSearch className="h-5 w-5 shrink-0 text-[#1e3a8a]" />
                     <input
                         type="text"
+                        value={texto}
+                        onChange={(e) => cambiarTexto(e.target.value)}
+                        aria-label="Buscar Jobs por título"
                         placeholder="Escribe un Job que estés buscando"
                         className="h-9 w-full min-w-0 bg-transparent px-2 text-sm text-gray-800 placeholder:text-gray-500 focus:outline-none lg:text-base"
                     />
+                    {texto && (
+                        <button
+                            type="button"
+                            onClick={() => cambiarTexto("")}
+                            aria-label="Borrar búsqueda"
+                            className="flex h-7 w-7 shrink-0 items-center justify-center !rounded-full !border-0 !bg-transparent !p-0 text-gray-500 transition hover:!bg-gray-100 hover:text-gray-800"
+                        >
+                            <FiX className="h-4 w-4" />
+                        </button>
+                    )}
                     <button
                         type="button"
                         aria-label="Filtrar jobs"
