@@ -1,11 +1,15 @@
 import { FiBriefcase } from "react-icons/fi";
 
+import { useAuth } from "../../../context/AuthContext";
 import AdminPageHeader from "../components/AdminPageHeader";
 import CampoBusqueda from "../components/CampoBusqueda";
 import SelectFiltro from "../components/SelectFiltro";
 import FiltrosPildora from "../components/FiltrosPildora";
 import EmptyState from "../../../components/ui/states/EmptyState";
 import ErrorState from "../../../components/ui/states/ErrorState";
+import BotonExportarPdf from "../informes/components/BotonExportarPdf";
+import { useExportarPdf } from "../informes/hooks/useExportarPdf";
+import { generarInformeJobs } from "../informes/generadores/informeJobs";
 import TablaJobs from "./components/TablaJobs";
 import JobsSkeleton from "./components/JobsSkeleton";
 import DetalleJob from "./components/DetalleJob";
@@ -23,7 +27,9 @@ const ESTADOS = [
 ];
 
 const JobsAdmin = () => {
+    const { user } = useAuth();
     const admin = useJobsAdmin();
+    const { exportando, exportar } = useExportarPdf();
 
     const opcionesEstado = ESTADOS.map((estado) => ({ ...estado, conteo: admin.conteos[estado.valor] ?? 0 }));
     const opcionesCategoria = [
@@ -39,9 +45,32 @@ const JobsAdmin = () => {
     const hayFiltros =
         admin.busqueda.trim() !== "" || admin.estado !== TODOS || admin.categoria !== TODOS || admin.sede !== TODOS || admin.fecha !== "todas";
 
+    const filtrosAplicados = [
+        admin.busqueda.trim() !== "" && `Búsqueda: "${admin.busqueda.trim()}"`,
+        admin.estado !== TODOS && `Estado: ${ESTADOS.find((estado) => estado.valor === admin.estado).etiqueta}`,
+        admin.categoria !== TODOS && `Categoría: ${etiquetaCategoria(admin.categoria)}`,
+        admin.sede !== TODOS && `Sede: ${etiquetaSede(admin.sede)}`,
+        admin.fecha !== "todas" && `Fecha: ${opcionesFecha.find((opcion) => opcion.valor === admin.fecha).etiqueta}`,
+    ].filter(Boolean);
+
+    const exportarPdf = () =>
+        exportar(() =>
+            generarInformeJobs({ jobs: admin.jobs, nombreDe: admin.nombreDe, filtros: filtrosAplicados, admin: user }),
+        );
+
     return (
         <>
-            <AdminPageHeader titulo="Moderación de Jobs" descripcion="Revisa, cancela o elimina Jobs publicados" />
+            <AdminPageHeader
+                titulo="Moderación de Jobs"
+                descripcion="Revisa, cancela o elimina Jobs publicados"
+                acciones={
+                    <BotonExportarPdf
+                        exportando={exportando}
+                        disabled={admin.loading || admin.error || admin.jobs.length === 0}
+                        onClick={exportarPdf}
+                    />
+                }
+            />
 
             <div className="mt-8 space-y-5">
                 <div className="flex gap-3">
