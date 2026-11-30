@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../../../context/AuthContext";
 import { useModalState } from "../../../../components/ui/modals/hooks/useModalState";
@@ -35,7 +36,9 @@ export const useUsuariosAdmin = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [busqueda, setBusqueda] = useState("");
-    const [filtro, setFiltro] = useState("todos");
+    // El Panel enlaza aquí con ?filtro=suspendidos o ?filtro=admins
+    const [params] = useSearchParams();
+    const [filtro, setFiltro] = useState(() => (Object.hasOwn(FILTROS, params.get("filtro")) ? params.get("filtro") : "todos"));
     const [documentoActivo, setDocumentoActivo] = useState(null);
     const [trabajos, setTrabajos] = useState(null);
     const [procesando, setProcesando] = useState(false);

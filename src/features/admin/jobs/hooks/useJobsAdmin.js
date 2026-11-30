@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { useAuth } from "../../../../context/AuthContext";
 import { useModalState } from "../../../../components/ui/modals/hooks/useModalState";
@@ -7,7 +8,7 @@ import { listarUsuarios } from "../../../../services/adminServices/usersService"
 import { listarPostulacionesAdmin } from "../../../../services/adminServices/requestsService";
 import { confirmarAccion, avisarExito, avisarError } from "../../utils/alertasAdmin";
 import { nombreVisible, normalizarTexto } from "../../usuarios/usuariosAdminUtils";
-import { dentroDelRango, valoresUnicos } from "../jobsAdminUtils";
+import { ESTADOS_JOB, dentroDelRango, valoresUnicos } from "../jobsAdminUtils";
 
 const LIMITE_USUARIOS = 500;
 const DURACION_CIERRE_PANEL_MS = 300;
@@ -24,7 +25,9 @@ export const useJobsAdmin = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [busqueda, setBusqueda] = useState("");
-    const [estado, setEstado] = useState(TODOS);
+    // El Panel enlaza aquí con ?estado=PENDIENTE, etc.
+    const [params] = useSearchParams();
+    const [estado, setEstado] = useState(() => (ESTADOS_JOB.includes(params.get("estado")) ? params.get("estado") : TODOS));
     const [categoria, setCategoria] = useState(TODOS);
     const [sede, setSede] = useState(TODOS);
     const [fecha, setFecha] = useState("todas");
