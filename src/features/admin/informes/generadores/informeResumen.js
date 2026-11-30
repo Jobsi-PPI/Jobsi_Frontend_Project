@@ -61,7 +61,7 @@ export const generarInformeResumen = async ({ metricas, admin }) => {
             })),
     );
 
-    informe.agregarSeccion("Postulaciones por estado");
+    informe.agregarSeccion("Postulaciones por estado", Object.keys(metricas.solicitudesPorEstado).length);
     informe.agregarTabla({
         columnas: [
             { encabezado: "Estado" },

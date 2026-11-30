@@ -28,6 +28,11 @@ const ANCHO_ETIQUETA_METADATO = 36;
 const INTERLINEADO = 4.6;
 const ALTO_FILA_BARRAS = 8;
 
+// Las tablas cortas se mantienen enteras en una página; las largas fluyen y repiten el encabezado
+const ALTO_FILA_TABLA = 8;
+const FILAS_TABLA_CORTA = 12;
+const altoTabla = (filas) => (filas + 1) * ALTO_FILA_TABLA;
+
 // Las librerías pesan bastante: se cargan al exportar, no al abrir el panel
 export const crearInforme = async ({ titulo, descripcion, admin, filtros = [], orientacion = "portrait" }) => {
     const [{ jsPDF }, { autoTable }, logo] = await Promise.all([import("jspdf"), import("jspdf-autotable"), cargarLogo()]);
@@ -104,8 +109,10 @@ export const crearInforme = async ({ titulo, descripcion, admin, filtros = [], o
     dibujarEncabezadoDePagina1();
 
     return {
-        agregarSeccion(texto) {
-            asegurarEspacio(16);
+        // filasTabla: si la sección va seguida de una tabla corta, se reserva su espacio para no dejar el título huérfano
+        agregarSeccion(texto, filasTabla = 0) {
+            const reserva = filasTabla > 0 && filasTabla <= FILAS_TABLA_CORTA ? altoTabla(filasTabla) : 0;
+            asegurarEspacio(16 + reserva);
             doc.setFillColor(...COLORES.amarillo).rect(MARGEN, y - 0.5, 1.6, 6.5, "F");
             doc.setFont("helvetica", "bold").setFontSize(12).setTextColor(...COLORES.azul);
             doc.text(limpiar(texto), MARGEN + 4.5, y + 4.5);
@@ -155,6 +162,8 @@ export const crearInforme = async ({ titulo, descripcion, admin, filtros = [], o
         },
 
         agregarTabla({ columnas, filas }) {
+            if (filas.length <= FILAS_TABLA_CORTA) asegurarEspacio(altoTabla(filas.length));
+
             autoTable(doc, {
                 startY: y,
                 margin: { top: topeContenido, bottom: MARGEN_INFERIOR, left: MARGEN, right: MARGEN },
@@ -169,6 +178,8 @@ export const crearInforme = async ({ titulo, descripcion, admin, filtros = [], o
                     columnas.map((columna, i) => [i, { cellWidth: columna.ancho ?? "auto", halign: columna.alineacion ?? "left" }]),
                 ),
                 didParseCell: ({ section, column, cell }) => {
+                    // columnStyles no alcanza al encabezado: sin esto el título queda a la izquierda de valores alineados a la derecha
+                    if (section === "head") cell.styles.halign = columnas[column.index].alineacion ?? "left";
                     if (section !== "body") return;
                     const color = columnas[column.index].color?.(cell.raw);
                     if (!color) return;
