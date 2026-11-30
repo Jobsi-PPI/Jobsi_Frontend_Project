@@ -1,7 +1,9 @@
 //Imports de librerías y hooks
-import { useNavigate } from "react-router-dom"
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom"
 import { useCreateJob } from "./hooks/useCreateJob";
 import { IoExtensionPuzzleSharp } from "react-icons/io5";
+import { FiSearch } from "react-icons/fi";
 
 
 //Imports de componentes
@@ -20,12 +22,18 @@ const ExplorarJobs = () => {
 
     const navigate = useNavigate(); //es necesario para el botón "Volver"
 
+    // El término llega por ?q= cuando se busca desde otra pantalla; después se filtra en vivo desde el Header
+    const [params] = useSearchParams();
+    const [busqueda, setBusqueda] = useState(params.get("q") ?? "");
+
     const {
         categoriaSeleccionada, setCategoriaSeleccionada,
         jobs, loadingJobs,
-        jobsRecientes, jobsMejorPagados, jobsPorCategoria,
+        jobsBuscados, jobsRecientes, jobsMejorPagados, jobsPorCategoria,
         handleTomarJob, openModal, modalProps,
-    } = useCreateJob();
+    } = useCreateJob({ busqueda });
+
+    const sinResultados = !loadingJobs && busqueda.trim() !== "" && jobsBuscados.length === 0;
 
     return (
         <>
@@ -33,7 +41,9 @@ const ExplorarJobs = () => {
             <div>
                 <Header 
                     onCategoriaChange={setCategoriaSeleccionada}
-                    categoriaSeleccionada={categoriaSeleccionada} 
+                    categoriaSeleccionada={categoriaSeleccionada}
+                    busqueda={busqueda}
+                    onBusquedaChange={setBusqueda}
                     onPublicarJob={openModal}
                 />
             </div>
@@ -55,7 +65,20 @@ const ExplorarJobs = () => {
             {/* Separador amarillo */}
             <div className="w-full h-[10px] bg-[#e6c300]" />
 
-                       {/* Jobs Por Categoría */}
+                       {sinResultados ? (
+                <div className="w-full bg-white px-6 py-16 sm:px-10 sm:py-24">
+                    <div className="mx-auto max-w-2xl">
+                        <EmptyState
+                            title={`Sin resultados para «${busqueda.trim()}»`}
+                            description="Revisa la ortografía o prueba con otra palabra del título."
+                            icon={<FiSearch size={40} className="text-yellow-400" />}
+                            primaryAction={{ label: "Limpiar búsqueda", onClick: () => setBusqueda("") }}
+                        />
+                    </div>
+                </div>
+            ) : (
+            <>
+            {/* Jobs Por Categoría */}
             <div className="w-full bg-white">
                 <div className="w-full px-6 sm:px-10 py-12 sm:py-16">
 
@@ -158,7 +181,11 @@ const ExplorarJobs = () => {
                         )}
                     </div>
                 </div>
+            </div>
+            </>
+            )}
 
+            <div className="w-full bg-white">
                 <div className="max-w-6xl mx-auto px-4 pb-10">
                     <Button variant="primary" size="sm" className=" lg:-ml-90" onClick={() => navigate("/home")}>
                         Volver

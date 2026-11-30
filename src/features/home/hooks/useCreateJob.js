@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import Swal from "sweetalert2";
 import { crearJob, obtenerJobs } from "../../../services/jobsServices/jobPublicService";
 import { useAuth } from "/src/context/AuthContext.jsx";
+import { normalizarTexto } from "../../../utils/textUtils";
 
-export const useCreateJob = () => {
+export const useCreateJob = ({ busqueda = "" } = {}) => {
 const { token } = useAuth();
 
 // States para el formulario de creación de job
@@ -152,16 +153,22 @@ const handleTomarJob = (jobActualizado) => {
     );
 };
 
+//Jobs cuyo título coincide con la búsqueda (sin importar tildes ni mayúsculas)
+const termino = normalizarTexto(busqueda.trim());
+const jobsBuscados = termino
+    ? jobs.filter(job => normalizarTexto(job.titulo).includes(termino))
+    : jobs;
+
 //Jobs ordenados por fecha de creación (los más recientes primero)
-const jobsRecientes = [...jobs].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+const jobsRecientes = [...jobsBuscados].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
 //Jobs ordenados por pago (de mayor a menor)
-const jobsMejorPagados  = [...jobs].sort((a, b) => b.pago - a.pago).slice(0, 8);
+const jobsMejorPagados  = [...jobsBuscados].sort((a, b) => b.pago - a.pago).slice(0, 8);
 
 //Jobs por categoría
-const jobsPorCategoria = categoriaSeleccionada === "TODAS" 
-    ? jobs 
-    : jobs.filter(job => job.categoria === categoriaSeleccionada);
+const jobsPorCategoria = categoriaSeleccionada === "TODAS"
+    ? jobsBuscados
+    : jobsBuscados.filter(job => job.categoria === categoriaSeleccionada);
 
 
 
@@ -196,6 +203,7 @@ return {
     openModal,
 
     // Filtrados
+    jobsBuscados,
     jobsRecientes,
     jobsMejorPagados,
 
