@@ -1,6 +1,8 @@
 import { useEffect } from "react";
-import { FiBriefcase, FiHelpCircle, FiSettings, FiLogOut } from "react-icons/fi";
+import { FiBriefcase, FiHelpCircle, FiSettings, FiLogOut, FiShield } from "react-icons/fi";
 
+import { useAuth } from "../../context/AuthContext.jsx";
+import { esAdmin } from "../../utils/roles.js";
 import { useModalState } from "../ui/modals/hooks/useModalState.js";
 import ComingSoonModal from "../ui/modals/ComingSoonModal.jsx";
 import { useCerrarSesion } from "../../features/auth/hooks/useCerrarSesion.js";
@@ -11,6 +13,7 @@ const opcionBase =
 
 const UserMenu = ({ open, closeMenu, navigate }) => {
 
+    const { user } = useAuth();
     const { isOpen, closing, opening, openModal, closeModal } = useModalState();
     const cerrarSesion = useCerrarSesion();
 
@@ -40,6 +43,17 @@ const UserMenu = ({ open, closeMenu, navigate }) => {
                         role="menu"
                         className="absolute right-0 top-full z-50 mt-2 w-56 origin-top-right rounded-xl bg-white py-2 shadow-xl ring-1 ring-black/5 transition duration-150 starting:scale-95 starting:opacity-0"
                     >
+                        {esAdmin(user) && (
+                            <>
+                                <button role="menuitem" type="button" onClick={() => irA("/admin")} className={`${opcionBase} !text-[#1e3a8a]`}>
+                                    <FiShield className="mr-2 inline-block" />
+                                    Panel de administración
+                                </button>
+
+                                <hr className="my-2 border-gray-200" />
+                            </>
+                        )}
+
                         <button role="menuitem" type="button" onClick={() => irA("/mis-jobs")} className={`${opcionBase} !text-gray-800`}>
                             <FiBriefcase className="mr-2 inline-block" />
                             Ver mis Jobs

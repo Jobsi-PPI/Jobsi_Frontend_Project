@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "/src/context/AuthContext.jsx";
+import { esAdmin } from "../../utils/roles.js";
 import Swal from "sweetalert2";
 import "./Login.css";
 
@@ -41,6 +42,7 @@ const Login = () => {
 
         try {
             await login(email, password);
+            const usuario = JSON.parse(localStorage.getItem("user"));
 
             // Mostrar SweetAlert de éxito
             await Swal.fire({
@@ -50,7 +52,7 @@ const Login = () => {
                 confirmButtonColor: "#1e3a8a",
                 confirmButtonText: "Entrar"
             });
-            navigate("/home");
+            navigate(esAdmin(usuario) ? "/admin" : "/home");
 
         } catch {
             Swal.fire({
