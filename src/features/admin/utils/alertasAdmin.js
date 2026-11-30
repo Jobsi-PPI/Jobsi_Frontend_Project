@@ -47,10 +47,10 @@ export const avisarExito = (titulo) =>
         timerProgressBar: true,
     });
 
-export const avisarError = (error) =>
+export const avisarError = (error, titulo = "No se pudo completar la acción") =>
     Swal.fire({
         icon: "error",
-        title: "No se pudo completar la acción",
+        title: titulo,
         text: error?.response?.data?.message ?? "Intenta de nuevo en unos momentos.",
         confirmButtonColor: "#1e3a8a",
     });

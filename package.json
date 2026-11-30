@@ -13,6 +13,8 @@
     "@tailwindcss/vite": "^4.1.18",
     "axios": "^1.13.5",
     "date-fns": "^4.1.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "react": "^19.1.1",
     "react-confetti": "^6.4.0",
     "react-datepicker": "^9.1.0",
