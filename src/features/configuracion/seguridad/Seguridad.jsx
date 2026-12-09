@@ -55,7 +55,7 @@ const Seguridad = () => {
 
                     <form onSubmit={handleSubmit} noValidate className="rounded-3xl bg-white p-5 md:p-6">
                         <h3 className="text-lg font-bold text-gray-900">Cambiar contraseña</h3>
-                        <p className="text-sm text-gray-500">Usa al menos 8 caracteres.</p>
+                        <p className="text-sm text-gray-500">Mínimo 8 caracteres, con mayúscula, minúscula, número y carácter especial.</p>
 
                         <div className="mt-4 flex flex-col gap-4">
                             <Campo label="Contraseña actual" placeholder="Tu contraseña actual" autoComplete="current-password"

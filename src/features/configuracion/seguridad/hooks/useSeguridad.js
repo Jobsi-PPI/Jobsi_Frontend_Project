@@ -47,10 +47,16 @@ export const useSeguridad = () => {
             });
         } catch (error) {
             const status = error.response?.status;
+            const mensaje = error.response?.data?.message;
             if (status === 401 || status === 403) {
                 setErrores({ actual: "La contraseña actual es incorrecta." });
             } else if (status === 400) {
-                setErrores({ nueva: "La nueva contraseña no cumple la política de seguridad." });
+                // El backend usa 400 para "actual incorrecta" y para "nueva inválida"; solo el mensaje los distingue
+                if (/actual no es correcta/i.test(mensaje ?? "")) {
+                    setErrores({ actual: "La contraseña actual es incorrecta." });
+                } else {
+                    setErrores({ nueva: mensaje || "La nueva contraseña no cumple la política de seguridad." });
+                }
             } else {
                 Swal.fire({
                     icon: "error",
